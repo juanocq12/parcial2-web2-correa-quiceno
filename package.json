@@ -1,5 +1,5 @@
 {
-  "name": "biblioteca-parcial",
+  "name": "parcial2-web2-correa-quiceno",
   "version": "1.0.0",
   "private": true,
   "type": "module",
@@ -15,14 +15,22 @@
     "prisma:migrate": "prisma migrate dev"
   },
   "dependencies": {
-    "@prisma/adapter-pg": "7.10.0",
-    "@prisma/client": "7.10.0",
+    "@prisma/adapter-pg": "7.10.1",
+    "@prisma/client": "7.10.1",
+    "bcrypt": "^6.0.0",
     "dotenv": "17.4.2",
     "express": "5.1.0",
-    "express-validator": "7.3.2"
+    "express-validator": "7.3.2",
+    "jsonwebtoken": "^9.0.2",
+    "multer": "^2.0.2",
+    "redis": "^5.8.2",
+    "socket.io": "^4.8.1"
   },
   "devDependencies": {
     "nodemon": "3.1.0",
-    "prisma": "7.10.0"
+    "prisma": "7.10.1"
+  },
+  "overrides": {
+    "effect": "3.22.1"
   }
 }

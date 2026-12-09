@@ -14,12 +14,19 @@ enum EstadoPrestamo {
   DEVUELTO
 }
 
+enum Rol {
+  SOCIO
+  BIBLIOTECARIO
+}
+
 model Socio {
-  id        Int        @id @default(autoincrement())
-  nombre    String
-  email     String     @unique
-  creadoEn  DateTime   @default(now())
-  prestamos Prestamo[]
+  id           Int        @id @default(autoincrement())
+  nombre       String
+  email        String     @unique
+  passwordHash String
+  rol          Rol        @default(SOCIO)
+  creadoEn     DateTime   @default(now())
+  prestamos    Prestamo[]
 }
 
 model Libro {
@@ -27,6 +34,7 @@ model Libro {
   titulo                String
   autor                 String
   isbn                  String     @unique
+  portada               String?
   ejemplaresTotales     Int
   ejemplaresDisponibles Int
   prestamos             Prestamo[]

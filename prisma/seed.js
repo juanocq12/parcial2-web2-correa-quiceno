@@ -1,16 +1,38 @@
 import 'dotenv/config';
+import bcrypt from 'bcrypt';
 import { prisma } from '../src/db.js';
 
 async function seed() {
   const fechaLimite = new Date();
   fechaLimite.setUTCDate(fechaLimite.getUTCDate() + 14);
+  const claveSocio = await bcrypt.hash('Socio123!', 10);
+  const claveBibliotecario = await bcrypt.hash('Biblio123!', 10);
 
   await prisma.$transaction(async (tx) => {
     await tx.$executeRaw`TRUNCATE TABLE "Prestamo", "Libro", "Socio" RESTART IDENTITY CASCADE`;
 
-    await tx.socio.create({ data: { nombre: 'Laura Gómez', email: 'laura@ucaldas.edu.co' } });
-    await tx.socio.create({ data: { nombre: 'Andrés Ríos', email: 'andres@ucaldas.edu.co' } });
-    await tx.socio.create({ data: { nombre: 'Sofía Marín', email: 'sofia@ucaldas.edu.co' } });
+    await tx.socio.create({
+      data: {
+        nombre: 'Laura Gómez',
+        email: 'laura@ucaldas.edu.co',
+        passwordHash: claveBibliotecario,
+        rol: 'BIBLIOTECARIO',
+      },
+    });
+    await tx.socio.create({
+      data: {
+        nombre: 'Andrés Ríos',
+        email: 'andres@ucaldas.edu.co',
+        passwordHash: claveSocio,
+      },
+    });
+    await tx.socio.create({
+      data: {
+        nombre: 'Sofía Marín',
+        email: 'sofia@ucaldas.edu.co',
+        passwordHash: claveSocio,
+      },
+    });
 
     await tx.libro.create({
       data: {
