@@ -7,6 +7,7 @@ const seleccionLibro = {
   titulo: true,
   autor: true,
   isbn: true,
+  portada: true,
   ejemplaresTotales: true,
   ejemplaresDisponibles: true,
 };
@@ -73,4 +74,13 @@ export async function crearLibro({ titulo, autor, isbn, ejemplares }) {
     }
     throw error;
   }
+}
+
+export async function cambiarPortada(id, portada) {
+  await obtenerLibro(id);
+  return prisma.libro.update({
+    where: { id },
+    data: { portada },
+    select: seleccionLibro,
+  });
 }
