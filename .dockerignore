@@ -1,0 +1,9 @@
+node_modules
+src/generated
+.env
+uploads
+gateway
+multas
+.git
+*.md
+npm-debug.log*

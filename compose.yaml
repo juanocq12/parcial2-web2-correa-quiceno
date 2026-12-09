@@ -1,0 +1,86 @@
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+    volumes:
+      - datos_pg:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 3s
+      timeout: 3s
+      retries: 10
+
+  cache:
+    image: redis:7-alpine
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 3s
+      timeout: 3s
+      retries: 10
+
+  core:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    env_file: .env
+    environment:
+      PORT: 4001
+      DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}?schema=public
+      REDIS_URL: redis://cache:6379
+      MULTAS_URL: http://multas:4002
+      JWT_SECRET: ${JWT_SECRET}
+      JWT_EXPIRA: ${JWT_EXPIRA}
+      TOKEN_INTERNO: ${TOKEN_INTERNO}
+    volumes:
+      - portadas:/app/uploads/portadas
+    depends_on:
+      db:
+        condition: service_healthy
+      cache:
+        condition: service_healthy
+      multas:
+        condition: service_started
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:4001/salud').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  multas:
+    build: ./multas
+    env_file: ./multas/.env
+    environment:
+      PORT: 4002
+      TOKEN_INTERNO: ${TOKEN_INTERNO}
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:4002/salud').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  gateway:
+    build: ./gateway
+    env_file: ./gateway/.env
+    environment:
+      PORT: 4000
+      CORE_URL: http://core:4001
+      MULTAS_URL: http://multas:4002
+    ports:
+      - "4000:4000"
+    depends_on:
+      core:
+        condition: service_healthy
+      multas:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:4000/salud').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 10s
+      timeout: 4s
+      retries: 5
+
+volumes:
+  datos_pg:
+  portadas:
